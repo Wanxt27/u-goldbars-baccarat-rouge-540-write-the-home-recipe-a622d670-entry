@@ -12,6 +12,7 @@
 // output directory itself — it only removes the single file it owns
 // (entry.txt) before writing it, so two runs write identical bytes.
 
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -48,4 +49,5 @@ const written = readFileSync(target, "utf8");
 if (written !== RECIPE) {
   throw new Error("entry.txt on disk does not match the recipe");
 }
-console.log(`wrote ${target} (${length} chars)`);
+const sha256 = createHash("sha256").update(written, "utf8").digest("hex");
+console.log(`wrote ${target} (${length} chars, sha256 ${sha256})`);
