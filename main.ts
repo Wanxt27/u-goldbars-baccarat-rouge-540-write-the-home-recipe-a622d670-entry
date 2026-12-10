@@ -12,7 +12,7 @@
 // output directory itself — it only removes the single file it owns
 // (entry.txt) before writing it, so two runs write identical bytes.
 
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const RECIPE = `ROUGE AT HOME — Baccarat Rouge 540-inspired DIY, an original blend
@@ -43,4 +43,9 @@ mkdirSync(outputDir, { recursive: true });
 const target = resolve(outputDir, "entry.txt");
 rmSync(target, { force: true });
 writeFileSync(target, RECIPE, "utf8");
+// Round-trip check: what landed on disk must be exactly the recipe.
+const written = readFileSync(target, "utf8");
+if (written !== RECIPE) {
+  throw new Error("entry.txt on disk does not match the recipe");
+}
 console.log(`wrote ${target} (${length} chars)`);
